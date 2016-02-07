@@ -26,3 +26,7 @@ socket.emit('add user', username);
 this.openWindow("chat", null, true, initData);
 
 ```
+
+2.聊天界面
+
+![chat](https://raw.githubusercontent.com/drawapp8/holastudio-demos/master/websocket-chat/chat.png)
