@@ -1,6 +1,6 @@
-多人在线游戏是很复杂的，直到最近看到agar.io，原来多人在线游戏也可以这么简单（至少实现一个DEMO不难）。乘过年期间有点空隙，花了两个小时写个DEMO，供用兴趣的朋友参考。
+多人在线游戏是很复杂的，直到最近看到agar.io，原来多人在线游戏也可以这么简单（至少实现一个DEMO不难）。趁过年期间有点空隙，花了两个小时写个DEMO，供有兴趣的朋友参考。
 
-为了简化起见，服务器端完全用[Pomelo](https://github.com/NetEase/pomelo/wiki/Chat%E6%BA%90%E7%A0%81%E4%B8%8B%E8%BD%BD%E4%B8%8E%E5%AE%89%E8%A3%85)的DEMO了。服务器我们不做任何修改，一聊天的消息作为同步游戏状态的载体。
+为了简化起见，服务器端完全用[Pomelo](https://github.com/NetEase/pomelo/wiki/Chat%E6%BA%90%E7%A0%81%E4%B8%8B%E8%BD%BD%E4%B8%8E%E5%AE%89%E8%A3%85)的DEMO了。服务器我们不做任何修改，用聊天的消息作为同步游戏状态的载体。
 
 1.先实现登录界面。这个很简单，放三个编辑器，分别用来输入服务器、聊天室和用户名，再放一个按钮用来登录就行了。
 
@@ -128,3 +128,78 @@ MainScene.init(this, initData);
 ```
 MainScene.onJoyStickKeyPressed(args);
 ```
+
+还有几个对pomelo的包装函数：
+```
+function ChatClient() {
+    
+}
+
+ChatClient.queryEntry = function(uid, callback) {
+    var route = 'gate.gateHandler.queryEntry';
+    pomelo.init({
+        host: ChatClient.hostname,
+        port: 3014,
+        log: true
+    }, function() {
+        pomelo.request(route, {
+            uid: uid
+        }, function(data) {
+            pomelo.disconnect();
+            if(data.code === 500) {
+                return;
+            }
+            callback(data.host, data.port);
+        });
+    });
+}
+
+ChatClient.login = function(hostname, username, rid, callback) {
+    ChatClient.hostname = hostname;
+    
+    ChatClient.queryEntry(username, function(host, port) {
+        pomelo.init({
+            host: host,
+            port: port,
+            log: true
+        }, function() {
+            var route = "connector.entryHandler.enter";
+            pomelo.request(route, {
+                username: username,
+                rid: rid
+            }, function(data) {
+                if(data.error) {
+                    return;
+                }
+                callback(data);
+                ChatClient.rid = rid;
+                ChatClient.username = username;                
+            });
+        });
+    });
+}
+
+ChatClient.send = function(target, msg, callback) {
+    var rid = ChatClient.rid;
+    var username = ChatClient.username;
+    var route = "chat.chatHandler.send";
+    
+    pomelo.request(route, {
+                rid: rid,
+                content: msg,
+                from: username,
+                target: target
+            }, function(data) {
+                if(target != '*' && target != username) {
+                    callback(username, target, msg);
+                }
+    });
+}
+
+require('boot');
+```
+
+3.最后还要在项目中引用pomelo的库，它的位置取决于pomelo服务器的名称了，我的pomelo安装在本机：
+http://192.168.168.108:3001/js/lib/build/build.js
+
+
