@@ -33,7 +33,7 @@ ChatClient.login(hostname, username, roomname, onLogin.bind(this));
 ![scene](https://raw.githubusercontent.com/Holaverse/holastudio-demos/master/pomelo-mmorpg/scene.png)
 
 
-先创建一个js文件main-scene.js中，把公共代码放到里面：
+创建一个js文件main-scene.js，把公共代码放到里面：
 ```
 function MainScene() {
     
@@ -129,7 +129,7 @@ MainScene.init(this, initData);
 MainScene.onJoyStickKeyPressed(args);
 ```
 
-还有几个对pomelo的包装函数：
+还有几个对pomelo的包装函数，放到client.js中：
 ```
 function ChatClient() {
     
